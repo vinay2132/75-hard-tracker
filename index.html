@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>75 Hard — Daily Tracker</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border2: rgba(255, 255, 255, 0.14);
+      --text: #f0ede8;
+      --text2: #888;
+      --text3: #555;
+      --accent: #c8f060;
+      --accent-dim: rgba(200, 240, 96, 0.12);
+      --accent-text: #0d0d0d;
+      --danger: #ff6b6b;
+      --gold: #f5c842;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* HEADER */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .site-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .site-logo span {
+      color: var(--text2);
+      font-size: 13px;
+      margin-left: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .overall-badge {
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(200, 240, 96, 0.2);
+    }
+
+    /* LAYOUT */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* DAY NAV */
+    .day-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 8px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface2);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .day-display {
+      text-align: center;
+    }
+
+    .day-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 40px;
+      line-height: 1;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+
+    .day-date {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 2px;
+    }
+
+    .day-saved-badge {
+      display: inline-block;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-top: 4px;
+      border: 1px solid rgba(200, 240, 96, 0.2);
+    }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .stat-val.accent {
+      color: var(--accent);
+    }
+
+    .stat-val.gold {
+      color: var(--gold);
+    }
+
+    /* PROGRESS BAR */
+    .global-progress {
+      margin-bottom: 2rem;
+    }
+
+    .gp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 6px;
+    }
+
+    .gp-track {
+      background: var(--surface2);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .gp-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--accent);
+      transition: width 0.5s ease;
+    }
+
+    /* CHECKLIST */
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text3);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .checklist {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+      user-select: none;
+    }
+
+    .check-item:last-child {
+      border-bottom: none;
+    }
+
+    .check-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .check-item.done {
+      background: rgba(200, 240, 96, 0.05);
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .check-item.done .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .check-emoji {
+      font-size: 18px;
+      width: 26px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .check-text {
+      font-size: 14px;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .check-item.done .check-text {
+      color: var(--text2);
+      text-decoration: line-through;
+    }
+
+    .check-pct-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .check-pct-input {
+      width: 52px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      color: var(--accent);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 6px;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .check-pct-input::-webkit-outer-spin-button,
+    .check-pct-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .check-pct-input:focus {
+      border-color: rgba(200, 240, 96, 0.5);
+      background: rgba(200, 240, 96, 0.06);
+    }
+
+    .check-pct-label {
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    /* RATINGS */
+    .ratings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 1.5rem;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .rating-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .rating-label {
+      font-size: 13px;
+      color: var(--text2);
+      width: 100px;
+      flex-shrink: 0;
+    }
+
+    .rating-row input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--surface2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .rating-row input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid var(--bg);
+    }
+
+    .rating-num {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      min-width: 28px;
+      text-align: right;
+    }
+
+    /* NOTES */
+    .notes-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 1.5rem;
+    }
+
+    .notes-card textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      resize: none;
+      line-height: 1.7;
+      min-height: 80px;
+    }
+
+    .notes-card textarea::placeholder {
+      color: var(--text3);
+    }
+
+    /* SAVE BTN */
+    .save-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.3px;
+      transition: opacity 0.15s, transform 0.1s;
+      margin-bottom: 2.5rem;
+    }
+
+    .save-btn:hover {
+      opacity: 0.88;
+    }
+
+    .save-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* CHARTS */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .chart-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ctab {
+      padding: 5px 12px;
+      font-size: 12px;
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      cursor: pointer;
+      color: var(--text2);
+      background: none;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+    }
+
+    .ctab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* HISTORY TABLE */
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .history-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text3);
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .history-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text2);
+    }
+
+    .history-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .history-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .history-table td:first-child {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .score-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .score-high {
+      background: rgba(200, 240, 96, 0.15);
+      color: var(--accent);
+    }
+
+    .score-mid {
+      background: rgba(245, 200, 66, 0.15);
+      color: var(--gold);
+    }
+
+    .score-low {
+      background: rgba(255, 107, 107, 0.15);
+      color: var(--danger);
+    }
+
+    /* PHOTO UPLOAD */
+    .photo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 1.5rem;
+    }
+
+    .photo-drop-zone {
+      border: 2px dashed var(--border2);
+      border-radius: var(--radius-sm);
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .photo-drop-zone:hover,
+    .photo-drop-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .photo-drop-icon { font-size: 28px; margin-bottom: 8px; }
+
+    .photo-drop-text {
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 4px;
+    }
+
+    .photo-drop-sub { font-size: 11px; color: var(--text3); }
+
+    .day-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pg-item {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+
+    .pg-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    .pg-item .pg-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(13, 13, 13, 0.82);
+      border: 1px solid rgba(255, 107, 107, 0.5);
+      color: var(--danger);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: background 0.15s;
+    }
+
+    .pg-item .pg-remove:hover {
+      background: rgba(255, 107, 107, 0.3);
+    }
+
+    .day-photo-count {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 8px;
+    }
+
+    /* GALLERY */
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 1.5rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .gallery-thumb {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s;
+    }
+
+    .gallery-thumb:hover { border-color: var(--accent); }
+
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-thumb-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13,13,13,0.75);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      padding: 3px 0;
+    }
+
+    .gallery-empty {
+      font-size: 13px;
+      color: var(--text3);
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    /* LIGHTBOX */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 80vh;
+      border-radius: var(--radius);
+      object-fit: contain;
+    }
+
+    .lightbox-label {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      color: var(--text2);
+      font-size: 28px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      line-height: 1;
+    }
+
+    /* DOWNLOAD REPORT */
+    .report-card {
+      background: var(--surface);
+      border: 1px solid rgba(200, 240, 96, 0.2);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 2rem;
+    }
+
+    .report-card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .report-card-desc {
+      font-size: 12px;
+      color: var(--text3);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .report-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .report-btn {
+      padding: 10px 22px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: opacity 0.15s;
+    }
+
+    .report-btn:hover { opacity: 0.85; }
+
+    .report-btn.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(200, 240, 96, 0.3);
+    }
+
+    .report-btn.secondary:hover { background: var(--accent-dim); }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* MOTIVATION BANNER */
+    .motivation {
+      background: linear-gradient(135deg, rgba(200, 240, 96, 0.1), rgba(200, 240, 96, 0.04));
+      border: 1px solid rgba(200, 240, 96, 0.2);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 1.5rem;
+      font-size: 13px;
+      color: var(--accent);
+      line-height: 1.5;
+    }
+
+    .motivation strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .site-header {
+        padding: 0 1rem;
+      }
+
+      .container {
+        padding: 1.5rem 1rem 3rem;
+      }
+
+      .day-number {
+        font-size: 32px;
+      }
+    }
+
+    /* CALENDAR VIEW */
+    .calendar-toggle {
+      width: 100%;
+      padding: 9px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .calendar-toggle:hover {
+      background: var(--surface2);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.22);
+    }
+
+    .calendar-wrap {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 1.5rem;
+    }
+
+    .calendar-wrap.open { display: block; }
+
+    .cal-legend {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: var(--text3);
+      flex-wrap: wrap;
+    }
+
+    .cal-legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-week-label {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text3);
+      padding: 4px 0;
+      letter-spacing: 0.3px;
+    }
+
+    .cal-day {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 6px 2px;
+      transition: all 0.15s;
+      background: var(--surface2);
+      color: var(--text3);
+      min-height: 48px;
+    }
+
+    .cal-day:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      transform: scale(1.05);
+    }
+
+    .cal-day.saved {
+      background: rgba(200, 240, 96, 0.1);
+      border-color: rgba(200, 240, 96, 0.3);
+      color: var(--accent);
+    }
+
+    .cal-day.partial {
+      background: rgba(245, 200, 66, 0.1);
+      border-color: rgba(245, 200, 66, 0.25);
+      color: var(--gold);
+    }
+
+    .cal-day.current {
+      border: 2px solid var(--accent);
+      color: var(--text);
+    }
+
+    .cal-day.current.saved {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .cal-day-num {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .cal-day-score {
+      font-size: 9px;
+      margin-top: 3px;
+      opacity: 0.85;
+      line-height: 1;
+    }
+
+    @media (max-width: 600px) {
+      .cal-grid { grid-template-columns: repeat(7, 1fr); gap: 3px; }
+      .cal-day { min-height: 38px; padding: 4px 1px; }
+      .cal-day-num { font-size: 11px; }
+      .cal-day-score { font-size: 8px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="site-logo">75 Hard <span>Challenge Tracker</span></div>
+    <div class="header-right">
+      <div class="overall-badge" id="overall-badge">0 / 75 days</div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- MOTIVATION -->
+    <div class="motivation" id="motivation-banner">
+      <strong>Daily Motivation</strong>
+      <span id="motivation-text">Every champion was once a contender who refused to give up.</span>
+    </div>
+
+    <!-- DAY NAV -->
+    <div class="day-nav">
+      <button class="nav-btn" onclick="changeDay(-1)">← Previous</button>
+      <div class="day-display">
+        <div class="day-number" id="day-label">Day 1</div>
+        <div class="day-date" id="day-date"></div>
+        <div id="saved-badge" style="display:none;" class="day-saved-badge">✓ Saved</div>
+      </div>
+      <button class="nav-btn" onclick="changeDay(1)">Next →</button>
+    </div>
+
+    <!-- CALENDAR TOGGLE -->
+    <button class="calendar-toggle" id="cal-toggle-btn" onclick="toggleCalendar()">
+      📅 Jump to Any Day — Calendar View
+    </button>
+
+    <!-- CALENDAR GRID -->
+    <div class="calendar-wrap" id="calendar-wrap">
+      <div class="cal-legend">
+        <span><span class="cal-legend-dot" style="background:var(--accent);opacity:0.7;"></span>Saved (≥75%)</span>
+        <span><span class="cal-legend-dot" style="background:var(--gold);opacity:0.7;"></span>Saved (&lt;75%)</span>
+        <span><span class="cal-legend-dot" style="background:var(--surface2);border:1px solid var(--border2);"></span>Not logged</span>
+        <span><span class="cal-legend-dot" style="background:transparent;border:2px solid var(--accent);"></span>Current day</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <!-- GLOBAL PROGRESS -->
+    <div class="global-progress">
+      <div class="gp-label">
+        <span>Overall progress</span>
+        <span id="gp-pct">0%</span>
+      </div>
+      <div class="gp-track">
+        <div class="gp-fill" id="gp-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Today's Score</div>
+        <div class="stat-val accent" id="today-score">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tasks Done</div>
+        <div class="stat-val" id="done-count">0 / 12</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Current Streak</div>
+        <div class="stat-val gold" id="streak">0🔥</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Days Logged</div>
+        <div class="stat-val" id="logged-count">0</div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <div class="section-title">Daily Tasks</div>
+    <div class="checklist" id="checklist"></div>
+
+    <!-- RATINGS -->
+    <div class="section-title">Self Rating</div>
+    <div class="ratings-card">
+      <div class="rating-row">
+        <span class="rating-label">Productivity</span>
+        <input type="range" min="1" max="10" step="1" value="5" id="rate-p"
+          oninput="document.getElementById('rv-p').textContent=this.value">
+        <span class="rating-num" id="rv-p">5</span>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Discipline</span>
+        <input type="range" min="1" max="10" step="1" value="5" id="rate-d"
+          oninput="document.getElementById('rv-d').textContent=this.value">
+        <span class="rating-num" id="rv-d">5</span>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Energy</span>
+        <input type="range" min="1" max="10" step="1" value="5" id="rate-e"
+          oninput="document.getElementById('rv-e').textContent=this.value">
+        <span class="rating-num" id="rv-e">5</span>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="section-title">Notes for today</div>
+    <div class="notes-card">
+      <textarea id="day-notes" placeholder="How did the day go? Any wins, blockers, or thoughts..."></textarea>
+    </div>
+
+    <!-- DAILY PHOTO -->
+    <div class="section-title">Daily Progress Photo</div>
+    <div class="photo-card">
+      <input type="file" id="photo-input" accept="image/*,.heic,.heif" multiple style="display:none" onchange="handlePhotoFile(event)">
+
+      <!-- Drop zone -->
+      <div class="photo-drop-zone" id="photo-drop-zone"
+           onclick="document.getElementById('photo-input').click()"
+           ondragover="event.preventDefault();this.classList.add('drag-over')"
+           ondragleave="this.classList.remove('drag-over')"
+           ondrop="handlePhotoDrop(event)">
+        <div class="photo-drop-icon">📸</div>
+        <div class="photo-drop-text">Click or drag & drop progress photos</div>
+        <div class="photo-drop-sub">Select multiple — JPG, PNG, HEIC supported — stored locally</div>
+      </div>
+
+      <!-- Multi-photo grid for current day -->
+      <div id="day-photo-grid" class="day-photo-grid"></div>
+      <div id="day-photo-count" class="day-photo-count"></div>
+    </div>
+
+    <button class="save-btn" onclick="saveDay()">Save Day ✓</button>
+
+    <!-- PHOTO GALLERY -->
+    <div class="section-title">Body Progress Gallery</div>
+    <div class="gallery-card">
+      <div id="gallery-grid" class="gallery-grid">
+        <div class="gallery-empty">No photos uploaded yet. Add a daily progress photo above.</div>
+      </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+      <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+      <div class="lightbox-label" id="lightbox-label"></div>
+      <img id="lightbox-img" src="" alt="">
+    </div>
+
+    <!-- DOWNLOAD REPORT -->
+    <div class="section-title">Progress Report</div>
+    <div class="report-card">
+      <div class="report-card-title">📄 Download Your Full Progress Report</div>
+      <div class="report-card-desc">
+        Download a detailed text report of your entire 75 Hard journey — all days, tasks, self-ratings, notes, streaks, and trends.
+        Paste it into any AI chatbot (ChatGPT, Gemini, Claude) to get deep coaching, identify weak spots, and plan improvements.
+      </div>
+      <div class="report-btns">
+        <button class="report-btn" onclick="downloadReport('txt')">Download as .txt</button>
+        <button class="report-btn secondary" onclick="downloadReport('md')">Download as .md</button>
+        <button class="report-btn secondary" onclick="downloadHTMLReport()">Download Full HTML (with photos)</button>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Progress over 75 days</span>
+        <div class="chart-tabs">
+          <button class="ctab active" onclick="switchChart('tasks',this)">Tasks</button>
+          <button class="ctab" onclick="switchChart('score',this)">Score</button>
+          <button class="ctab" onclick="switchChart('ratings',this)">Ratings</button>
+        </div>
+      </div>
+      <div style="position:relative; width:100%; height:260px;">
+        <canvas id="main-chart"></canvas>
+      </div>
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <div class="section-title">History log</div>
+    <div class="history-card">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Tasks</th>
+            <th>Score</th>
+            <th>Prod.</th>
+            <th>Disc.</th>
+            <th>Energy</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const TASKS = [
+      { id: 'jobs_contract', emoji: '💼', text: 'Apply for contract jobs' },
+      { id: 'jobs_fulltime', emoji: '🏢', text: 'Apply for full-time roles' },
+      { id: 'no_sugar', emoji: '🚫', text: 'No sugar, less YouTube' },
+      { id: 'fruits_veg', emoji: '🥗', text: 'Eat fruits & vegetables' },
+      { id: 'gym_walk', emoji: '🏃', text: 'Gym or walking' },
+      { id: 'study', emoji: '📚', text: 'Study for full-time roles' },
+      { id: 'no_waste', emoji: '⏱️', text: 'Minimise wasted time' },
+      { id: 'no_procrastinate', emoji: '✅', text: 'No procrastination today' },
+      { id: 'progress_photo', emoji: '📸', text: 'Click & upload daily progress photo' },
+      { id: 'ai_learning', emoji: '🤖', text: 'Learn & work on AI / new AI things' },
+      { id: 'skincare', emoji: '✨', text: 'Skin care & alternate hair care' },
+      { id: 'meditation', emoji: '🧘', text: 'Meditation (20 mins if possible)' }
+    ];
+
+    const QUOTES = [
+      "Every champion was once a contender who refused to give up.",
+      "The secret of getting ahead is getting started.",
+      "Small daily improvements over time lead to stunning results.",
+      "Discipline is choosing between what you want now and what you want most.",
+      "You don't rise to the level of your goals, you fall to the level of your systems.",
+      "One day or day one — you decide.",
+      "The pain of discipline is far less than the pain of regret.",
+      "Success is the sum of small efforts, repeated day in and day out.",
+      "Don't wish it were easier. Wish you were better.",
+      "It always seems impossible until it's done."
+    ];
+
+    const STORAGE_KEY = '75hard_tracker_v1';
+    let currentDay = 1;
+    let allData = {};
+    let chartInstance = null;
+    let activeChart = 'tasks';
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) allData = JSON.parse(raw);
+      } catch (e) { allData = {}; }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+    }
+
+    function getDayData(d) {
+      return allData[d] || { tasks: {}, pcts: {}, p: 5, d: 5, e: 5, notes: '', saved: false };
+    }
+
+    function calcScore(dd) {
+      const done = TASKS.filter(t => dd.tasks[t.id]).length;
+      const taskPct = (done / TASKS.length) * 100;
+      const avgRating = ((dd.p || 5) + (dd.d || 5) + (dd.e || 5)) / 3;
+      return Math.round(taskPct * 0.6 + avgRating * 10 * 0.4);
+    }
+
+    function calcStreak() {
+      let streak = 0;
+      for (let d = currentDay; d >= 1; d--) {
+        const dd = getDayData(d);
+        if (!dd.saved) break;
+        const done = TASKS.filter(t => dd.tasks[t.id]).length;
+        if (done >= Math.ceil(TASKS.length / 2)) streak++;
+        else break;
+      }
+      return streak;
+    }
+
+    function renderChecklist() {
+      const cl = document.getElementById('checklist');
+      const dd = getDayData(currentDay);
+      cl.innerHTML = '';
+      TASKS.forEach(t => {
+        const done = !!dd.tasks[t.id];
+        const pct = dd.pcts?.[t.id] ?? '';
+        const el = document.createElement('div');
+        el.className = 'check-item' + (done ? ' done' : '');
+        el.innerHTML = `
+          <span class="check-emoji">${t.emoji}</span>
+          <div class="check-box">${done ? '✓' : ''}</div>
+          <span class="check-text">${t.text}</span>
+          <div class="check-pct-wrap" onclick="event.stopPropagation()">
+            <input class="check-pct-input" type="number" min="0" max="100"
+              value="${pct}" placeholder="0"
+              onchange="updateTaskPct('${t.id}', this.value)"
+              oninput="if(this.value>100)this.value=100;if(this.value<0)this.value=0">
+            <span class="check-pct-label">%</span>
+          </div>`;
+        el.onclick = () => toggleTask(t.id);
+        cl.appendChild(el);
+      });
+      updateStats();
+    }
+
+    function toggleTask(id) {
+      if (!allData[currentDay]) allData[currentDay] = { tasks: {}, pcts: {}, p: 5, d: 5, e: 5, notes: '', saved: false };
+      allData[currentDay].tasks[id] = !allData[currentDay].tasks[id];
+      save();
+      renderChecklist();
+    }
+
+    function updateTaskPct(id, val) {
+      if (!allData[currentDay]) allData[currentDay] = { tasks: {}, pcts: {}, p: 5, d: 5, e: 5, notes: '', saved: false };
+      if (!allData[currentDay].pcts) allData[currentDay].pcts = {};
+      const num = Math.min(100, Math.max(0, parseInt(val) || 0));
+      allData[currentDay].pcts[id] = num;
+      save();
+    }
+
+    function updateStats() {
+      const dd = getDayData(currentDay);
+      const done = TASKS.filter(t => dd.tasks[t.id]).length;
+      document.getElementById('done-count').textContent = done + ' / ' + TASKS.length;
+
+      const score = calcScore(dd);
+      document.getElementById('today-score').textContent = dd.saved ? score + '%' : Math.round((done / TASKS.length) * 100) + '%';
+
+      document.getElementById('streak').textContent = calcStreak() + '🔥';
+
+      const loggedDays = Object.keys(allData).filter(k => allData[k].saved).length;
+      document.getElementById('logged-count').textContent = loggedDays;
+      document.getElementById('overall-badge').textContent = loggedDays + ' / 75 days';
+
+      const pct = Math.round((loggedDays / 75) * 100);
+      document.getElementById('gp-fill').style.width = pct + '%';
+      document.getElementById('gp-pct').textContent = pct + '%';
+
+      // saved badge
+      const badge = document.getElementById('saved-badge');
+      badge.style.display = dd.saved ? 'inline-block' : 'none';
+    }
+
+    function loadDayUI() {
+      const dd = getDayData(currentDay);
+      document.getElementById('rate-p').value = dd.p || 5;
+      document.getElementById('rv-p').textContent = dd.p || 5;
+      document.getElementById('rate-d').value = dd.d || 5;
+      document.getElementById('rv-d').textContent = dd.d || 5;
+      document.getElementById('rate-e').value = dd.e || 5;
+      document.getElementById('rv-e').textContent = dd.e || 5;
+      document.getElementById('day-notes').value = dd.notes || '';
+    }
+
+    function changeDay(dir) {
+      const next = currentDay + dir;
+      if (next < 1 || next > 75) return;
+      currentDay = next;
+      document.getElementById('day-label').textContent = 'Day ' + currentDay;
+
+      const now = new Date();
+      now.setDate(now.getDate() - (1 - currentDay));
+      document.getElementById('day-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+      loadDayUI();
+      loadPhotoForDay(currentDay);
+      renderChecklist();
+      renderChart();
+      renderHistory();
+      if (document.getElementById('calendar-wrap').classList.contains('open')) renderCalendar();
+    }
+
+    function saveDay() {
+      if (!allData[currentDay]) allData[currentDay] = { tasks: {}, p: 5, d: 5, e: 5, notes: '', saved: false };
+      allData[currentDay].p = parseInt(document.getElementById('rate-p').value);
+      allData[currentDay].d = parseInt(document.getElementById('rate-d').value);
+      allData[currentDay].e = parseInt(document.getElementById('rate-e').value);
+      allData[currentDay].notes = document.getElementById('day-notes').value;
+      allData[currentDay].saved = true;
+      save();
+      updateStats();
+      renderChart();
+      renderHistory();
+      if (document.getElementById('calendar-wrap').classList.contains('open')) renderCalendar();
+      showToast('Day ' + currentDay + ' saved! Keep going 💪');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function switchChart(type, btn) {
+      activeChart = type;
+      document.querySelectorAll('.ctab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderChart();
+    }
+
+    function renderChart() {
+      const labels = [], d1 = [], d2 = [], d3 = [], d4 = [];
+      const maxDay = Math.max(currentDay, ...Object.keys(allData).map(Number));
+      for (let d = 1; d <= maxDay; d++) {
+        const dd = getDayData(d);
+        if (!dd.saved && d > currentDay) continue;
+        if (!dd.saved && d < currentDay) continue;
+        labels.push('D' + d);
+        const done = TASKS.filter(t => dd.tasks[t.id]).length;
+        d1.push(done);
+        d2.push(dd.saved ? calcScore(dd) : null);
+        d3.push(dd.p || 5);
+        d4.push(dd.e || 5);
+      }
+
+      const savedLabels = [], sd1 = [], sd2 = [], sd3 = [], sd4 = [];
+      for (let d = 1; d <= 75; d++) {
+        const dd = getDayData(d);
+        if (!dd.saved) continue;
+        savedLabels.push('D' + d);
+        const done = TASKS.filter(t => dd.tasks[t.id]).length;
+        sd1.push(done);
+        sd2.push(calcScore(dd));
+        sd3.push(dd.p || 5);
+        sd4.push(dd.e || 5);
+      }
+
+      const ctx = document.getElementById('main-chart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      let datasets, yMax, type;
+      const accentColor = '#c8f060';
+      const goldColor = '#f5c842';
+      const dangerColor = '#ff6b6b';
+
+      if (activeChart === 'tasks') {
+        type = 'bar';
+        datasets = [{ label: 'Tasks done', data: sd1, backgroundColor: 'rgba(200,240,96,0.7)', borderRadius: 4, borderSkipped: false }];
+        yMax = 8;
+      } else if (activeChart === 'score') {
+        type = 'line';
+        datasets = [{ label: 'Score %', data: sd2, borderColor: accentColor, backgroundColor: 'rgba(200,240,96,0.07)', fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: accentColor, borderWidth: 2 }];
+        yMax = 100;
+      } else {
+        type = 'line';
+        datasets = [
+          { label: 'Productivity', data: sd3, borderColor: accentColor, tension: 0.4, pointRadius: 3, fill: false, borderWidth: 2, pointBackgroundColor: accentColor },
+          { label: 'Energy', data: sd4, borderColor: goldColor, tension: 0.4, pointRadius: 3, fill: false, borderWidth: 2, pointBackgroundColor: goldColor }
+        ];
+        yMax = 10;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type,
+        data: { labels: savedLabels, datasets },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: activeChart === 'ratings', labels: { color: '#888', font: { size: 12 }, boxWidth: 12, padding: 16 } }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#555', font: { size: 11 }, maxTicksLimit: 18 },
+              grid: { color: 'rgba(255,255,255,0.04)' }
+            },
+            y: {
+              min: 0, max: yMax,
+              ticks: { color: '#555', font: { size: 11 } },
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-body');
+      tbody.innerHTML = '';
+      const days = Object.keys(allData).map(Number).sort((a, b) => b - a);
+      if (days.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#555; padding:20px;">No days logged yet</td></tr>';
+        return;
+      }
+      days.forEach(d => {
+        const dd = allData[d];
+        if (!dd.saved) return;
+        const done = TASKS.filter(t => dd.tasks[t.id]).length;
+        const score = calcScore(dd);
+        const scoreClass = score >= 75 ? 'score-high' : score >= 50 ? 'score-mid' : 'score-low';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td>Day ${d}</td>
+      <td>${done}/${TASKS.length}</td>
+      <td><span class="score-pill ${scoreClass}">${score}%</span></td>
+      <td>${dd.p}/10</td>
+      <td>${dd.d}/10</td>
+      <td>${dd.e}/10</td>
+      <td style="max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${dd.notes ? dd.notes.slice(0, 40) + (dd.notes.length > 40 ? '…' : '') : '—'}</td>
+    `;
+        tr.style.cursor = 'pointer';
+        tr.onclick = () => { currentDay = d; changeDay(0); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        tbody.appendChild(tr);
+      });
+    }
+
+    function setDayDate() {
+      const today = new Date();
+      document.getElementById('day-date').textContent = today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function setMotivation() {
+      const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      document.getElementById('motivation-text').textContent = q;
+    }
+
+    // ── DOWNLOAD REPORT ───────────────────────────────────
+    function downloadReport(format) {
+      const loggedDays = Object.keys(allData).map(Number).filter(d => allData[d].saved).sort((a, b) => a - b);
+      if (loggedDays.length === 0) {
+        showToast('No saved days yet — log at least one day first!');
+        return;
+      }
+
+      const totalLogged = loggedDays.length;
+      const avgScore = Math.round(loggedDays.reduce((s, d) => s + calcScore(allData[d]), 0) / totalLogged);
+      const avgP = Math.round(loggedDays.reduce((s, d) => s + (allData[d].p || 5), 0) / totalLogged * 10) / 10;
+      const avgD = Math.round(loggedDays.reduce((s, d) => s + (allData[d].d || 5), 0) / totalLogged * 10) / 10;
+      const avgE = Math.round(loggedDays.reduce((s, d) => s + (allData[d].e || 5), 0) / totalLogged * 10) / 10;
+
+      // Task completion rates
+      const taskDone = {};
+      TASKS.forEach(t => { taskDone[t.id] = 0; });
+      loggedDays.forEach(d => {
+        TASKS.forEach(t => { if (allData[d].tasks[t.id]) taskDone[t.id]++; });
+      });
+
+      // Streak
+      const streak = calcStreak();
+
+      // Score trend (first half vs second half)
+      const half = Math.floor(totalLogged / 2);
+      const firstHalfAvg = half > 0 ? Math.round(loggedDays.slice(0, half).reduce((s, d) => s + calcScore(allData[d]), 0) / half) : null;
+      const secondHalfAvg = half > 0 ? Math.round(loggedDays.slice(-half).reduce((s, d) => s + calcScore(allData[d]), 0) / half) : null;
+      const trend = firstHalfAvg && secondHalfAvg
+        ? (secondHalfAvg > firstHalfAvg ? `Improving (+${secondHalfAvg - firstHalfAvg}%)` : secondHalfAvg < firstHalfAvg ? `Declining (-${firstHalfAvg - secondHalfAvg}%)` : 'Flat')
+        : 'Not enough data';
+
+      const md = format === 'md';
+      const h1 = md ? '# ' : '=== ';
+      const h2 = md ? '## ' : '--- ';
+      const h3 = md ? '### ' : '';
+      const sep = md ? '\n---\n' : '\n' + '='.repeat(60) + '\n';
+      const bold = (t) => md ? `**${t}**` : t.toUpperCase();
+      const now = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+      let r = '';
+      r += h1 + '75 HARD CHALLENGE — FULL PROGRESS REPORT\n';
+      r += `Generated: ${now}\n`;
+      r += sep;
+
+      // OVERVIEW
+      r += h2 + 'OVERVIEW\n\n';
+      r += `${bold('Days Logged:')}       ${totalLogged} / 75\n`;
+      r += `${bold('Progress:')}          ${Math.round(totalLogged / 75 * 100)}% of challenge complete\n`;
+      r += `${bold('Current Streak:')}    ${streak} days\n`;
+      r += `${bold('Average Score:')}     ${avgScore}%\n`;
+      r += `${bold('Score Trend:')}       ${trend}\n`;
+      r += `${bold('Avg Productivity:')}  ${avgP}/10\n`;
+      r += `${bold('Avg Discipline:')}    ${avgD}/10\n`;
+      r += `${bold('Avg Energy:')}        ${avgE}/10\n`;
+      r += sep;
+
+      // TASK COMPLETION RATES
+      r += h2 + 'TASK COMPLETION RATES\n\n';
+      TASKS.forEach(t => {
+        const done = taskDone[t.id];
+        const pct = Math.round(done / totalLogged * 100);
+        const bar = md ? `\`${'█'.repeat(Math.round(pct / 10))}${'░'.repeat(10 - Math.round(pct / 10))}\`` : `[${'#'.repeat(Math.round(pct / 5))}${'.'.repeat(20 - Math.round(pct / 5))}]`;
+        r += `${t.text.padEnd(35)} ${done}/${totalLogged} (${pct}%) ${bar}\n`;
+      });
+      r += sep;
+
+      // DAILY LOG
+      r += h2 + 'DAY-BY-DAY LOG\n\n';
+      if (md) {
+        r += '| Day | Date | Tasks | Score | Prod | Disc | Energy | Notes |\n';
+        r += '|-----|------|-------|-------|------|------|--------|-------|\n';
+      }
+      loggedDays.forEach(d => {
+        const dd = allData[d];
+        const done = TASKS.filter(t => dd.tasks[t.id]).length;
+        const score = calcScore(dd);
+        const completedTasks = TASKS.filter(t => dd.tasks[t.id]).map(t => t.text);
+        const missedTasks = TASKS.filter(t => !dd.tasks[t.id]).map(t => t.text);
+        const notes = (dd.notes || '').trim().replace(/\n/g, ' ');
+
+        if (md) {
+          const noteShort = notes.length > 50 ? notes.slice(0, 50) + '…' : (notes || '—');
+          r += `| Day ${d} | | ${done}/${TASKS.length} | ${score}% | ${dd.p}/10 | ${dd.d}/10 | ${dd.e}/10 | ${noteShort} |\n`;
+        } else {
+          r += `DAY ${d}\n`;
+          r += `  Tasks: ${done}/${TASKS.length} | Score: ${score}% | Productivity: ${dd.p}/10 | Discipline: ${dd.d}/10 | Energy: ${dd.e}/10\n`;
+          if (completedTasks.length) r += `  Completed: ${completedTasks.join(', ')}\n`;
+          if (missedTasks.length)   r += `  Missed:    ${missedTasks.join(', ')}\n`;
+          const pctLines = TASKS.filter(t => dd.pcts?.[t.id] !== undefined && dd.pcts[t.id] !== '').map(t => `${t.text}: ${dd.pcts[t.id]}%`);
+          if (pctLines.length) r += `  Effort:    ${pctLines.join(' | ')}\n`;
+          if (notes) r += `  Notes: "${notes}"\n`;
+          r += '\n';
+        }
+      });
+      r += sep;
+
+      // DETAILED NOTES (all days with notes)
+      const daysWithNotes = loggedDays.filter(d => (allData[d].notes || '').trim());
+      if (daysWithNotes.length > 0) {
+        r += h2 + 'ALL JOURNAL NOTES\n\n';
+        daysWithNotes.forEach(d => {
+          r += (md ? `${h3}Day ${d}\n` : `Day ${d}:\n`);
+          r += (allData[d].notes || '').trim() + '\n\n';
+        });
+        r += sep;
+      }
+
+      // AI PROMPT SUGGESTION
+      r += h2 + 'HOW TO USE THIS REPORT WITH AN AI\n\n';
+      r += 'Copy everything above and paste it into ChatGPT, Gemini, or Claude with this prompt:\n\n';
+      r += md
+        ? '> "Here is my full 75 Hard Challenge progress report. Please analyze it and tell me: (1) what I\'m doing well, (2) my biggest weakness and why, (3) my score trend, (4) a 7-day action plan to fix my weakest areas, and (5) your overall verdict on how the challenge is going."\n'
+        : '"Here is my full 75 Hard Challenge progress report. Please analyze it and tell me: (1) what I\'m doing well, (2) my biggest weakness and why, (3) my score trend, (4) a 7-day action plan to fix my weakest areas, and (5) your overall verdict on how the challenge is going."\n';
+
+      // Download
+      const filename = `75 hard/downloads/75hard-report-day${loggedDays[loggedDays.length - 1]}.${format}`;
+      const blob = new Blob([r], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Report downloaded! Paste it into any AI chatbot.');
+    }
+
+    // ── PHOTO STORAGE (IndexedDB) ─────────────────────────
+    const DB_NAME = '75hard_photos';
+    const DB_STORE = 'photos';
+    let photoDB = null;
+
+    function openPhotoDB() {
+      return new Promise((resolve, reject) => {
+        if (photoDB) { resolve(photoDB); return; }
+        const req = indexedDB.open(DB_NAME, 2);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          const tx = e.target.transaction;
+          if (e.oldVersion < 1) {
+            db.createObjectStore(DB_STORE, { keyPath: 'day' });
+          }
+          if (e.oldVersion === 1) {
+            // Migrate single-photo records { day, base64, mimeType } → { day, photos: [...] }
+            const store = tx.objectStore(DB_STORE);
+            const getAllReq = store.getAll();
+            getAllReq.onsuccess = () => {
+              getAllReq.result.forEach(rec => {
+                if (rec.base64 !== undefined && !rec.photos) {
+                  store.put({ day: rec.day, photos: [{ base64: rec.base64, mimeType: rec.mimeType }] });
+                }
+              });
+            };
+          }
+        };
+        req.onsuccess = e => { photoDB = e.target.result; resolve(photoDB); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getPhotosForDay(day) {
+      const db = await openPhotoDB();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(DB_STORE).objectStore(DB_STORE).get(day);
+        req.onsuccess = () => resolve((req.result && req.result.photos) ? req.result.photos : []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePhotosForDay(day, photos) {
+      const db = await openPhotoDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put({ day, photos });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function addPhotosToDay(day, newPhotos) {
+      const existing = await getPhotosForDay(day);
+      await savePhotosForDay(day, [...existing, ...newPhotos]);
+    }
+
+    async function removePhotoFromDay(day, idx) {
+      const photos = await getPhotosForDay(day);
+      photos.splice(idx, 1);
+      if (photos.length === 0) {
+        const db = await openPhotoDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(day);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+      await savePhotosForDay(day, photos);
+    }
+
+    async function getAllPhotos() {
+      const db = await openPhotoDB();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(DB_STORE).objectStore(DB_STORE).getAll();
+        req.onsuccess = () => {
+          const flat = [];
+          (req.result || []).forEach(rec => {
+            (rec.photos || []).forEach((p, i) => flat.push({ day: rec.day, idx: i, base64: p.base64, mimeType: p.mimeType }));
+          });
+          resolve(flat);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ── PHOTO UI ──────────────────────────────────────────
+    function isHeic(file) {
+      return file.type === 'image/heic' || file.type === 'image/heif'
+        || file.name.toLowerCase().endsWith('.heic')
+        || file.name.toLowerCase().endsWith('.heif');
+    }
+
+    async function normalizeImage(file) {
+      // Convert HEIC to JPEG so all browsers can display it
+      if (isHeic(file)) {
+        showToast('Converting HEIC image…');
+        const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.88 });
+        const blob = Array.isArray(converted) ? converted[0] : converted;
+        return { blob, mimeType: 'image/jpeg' };
+      }
+      return { blob: file, mimeType: file.type };
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function renderDayPhotoGrid(day) {
+      const photos = await getPhotosForDay(day);
+      const grid = document.getElementById('day-photo-grid');
+      const countEl = document.getElementById('day-photo-count');
+      grid.innerHTML = '';
+      if (photos.length === 0) {
+        countEl.textContent = '';
+        return;
+      }
+      photos.forEach((p, i) => {
+        const src = `data:${p.mimeType};base64,${p.base64}`;
+        const div = document.createElement('div');
+        div.className = 'pg-item';
+        div.innerHTML = `<img src="${src}" alt="Photo ${i + 1}">
+          <button class="pg-remove" title="Remove photo" onclick="event.stopPropagation();removePhotoAt(${day},${i})">✕</button>`;
+        div.querySelector('img').onclick = () => openLightbox(src, `Day ${day} · Photo ${i + 1}`);
+        grid.appendChild(div);
+      });
+      countEl.textContent = photos.length + ' photo' + (photos.length > 1 ? 's' : '') + ' uploaded for this day';
+    }
+
+    async function handlePhotoFile(event) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+      showToast('Processing ' + files.length + ' photo' + (files.length > 1 ? 's' : '') + '…');
+      const newPhotos = [];
+      for (const file of files) {
+        const { blob, mimeType } = await normalizeImage(file);
+        const base64 = await blobToBase64(blob);
+        newPhotos.push({ base64, mimeType });
+      }
+      await addPhotosToDay(currentDay, newPhotos);
+      await renderDayPhotoGrid(currentDay);
+      renderGallery();
+      showToast(newPhotos.length + ' photo' + (newPhotos.length > 1 ? 's' : '') + ' saved for Day ' + currentDay);
+      event.target.value = '';
+    }
+
+    async function handlePhotoDrop(event) {
+      event.preventDefault();
+      document.getElementById('photo-drop-zone').classList.remove('drag-over');
+      const files = Array.from(event.dataTransfer.files).filter(f => f.type.startsWith('image/') || isHeic(f));
+      if (!files.length) return;
+      showToast('Processing ' + files.length + ' photo' + (files.length > 1 ? 's' : '') + '…');
+      const newPhotos = [];
+      for (const file of files) {
+        const { blob, mimeType } = await normalizeImage(file);
+        const base64 = await blobToBase64(blob);
+        newPhotos.push({ base64, mimeType });
+      }
+      await addPhotosToDay(currentDay, newPhotos);
+      await renderDayPhotoGrid(currentDay);
+      renderGallery();
+      showToast(newPhotos.length + ' photo' + (newPhotos.length > 1 ? 's' : '') + ' saved for Day ' + currentDay);
+    }
+
+    async function removePhotoAt(day, idx) {
+      await removePhotoFromDay(day, idx);
+      await renderDayPhotoGrid(day);
+      renderGallery();
+      showToast('Photo removed');
+    }
+
+    async function loadPhotoForDay(day) {
+      await renderDayPhotoGrid(day);
+    }
+
+    async function renderGallery() {
+      const photos = await getAllPhotos();
+      const grid = document.getElementById('gallery-grid');
+      if (photos.length === 0) {
+        grid.innerHTML = '<div class="gallery-empty">No photos uploaded yet. Add a daily progress photo above.</div>';
+        return;
+      }
+      photos.sort((a, b) => a.day - b.day || a.idx - b.idx);
+      grid.innerHTML = '';
+      photos.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'gallery-thumb';
+        const label = p.idx === 0 ? `Day ${p.day}` : `Day ${p.day} · ${p.idx + 1}`;
+        div.innerHTML = `<img src="data:${p.mimeType};base64,${p.base64}" alt="Day ${p.day}">
+          <div class="gallery-thumb-label">${label}</div>`;
+        div.onclick = () => openLightbox('data:' + p.mimeType + ';base64,' + p.base64, `Day ${p.day} · Photo ${p.idx + 1}`);
+        grid.appendChild(div);
+      });
+    }
+
+    function openLightbox(src, label) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-label').textContent = label;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.getElementById('lightbox-img').src = '';
+    }
+
+    // ── HTML REPORT WITH PHOTOS ───────────────────────────
+    async function downloadHTMLReport() {
+      const loggedDays = Object.keys(allData).map(Number).filter(d => allData[d].saved).sort((a, b) => a - b);
+      if (loggedDays.length === 0) {
+        showToast('No saved days yet — log at least one day first!');
+        return;
+      }
+
+      const photos = await getAllPhotos();
+      const photoMap = {};
+      photos.forEach(p => {
+        if (!photoMap[p.day]) photoMap[p.day] = [];
+        photoMap[p.day].push(`data:${p.mimeType};base64,${p.base64}`);
+      });
+
+      const totalLogged = loggedDays.length;
+      const avgScore = Math.round(loggedDays.reduce((s, d) => s + calcScore(allData[d]), 0) / totalLogged);
+      const avgP = (loggedDays.reduce((s, d) => s + (allData[d].p || 5), 0) / totalLogged).toFixed(1);
+      const avgD = (loggedDays.reduce((s, d) => s + (allData[d].d || 5), 0) / totalLogged).toFixed(1);
+      const avgE = (loggedDays.reduce((s, d) => s + (allData[d].e || 5), 0) / totalLogged).toFixed(1);
+      const taskDone = {};
+      TASKS.forEach(t => { taskDone[t.id] = 0; });
+      loggedDays.forEach(d => { TASKS.forEach(t => { if (allData[d].tasks[t.id]) taskDone[t.id]++; }); });
+      const half = Math.floor(totalLogged / 2);
+      const firstHalfAvg = half > 0 ? Math.round(loggedDays.slice(0, half).reduce((s, d) => s + calcScore(allData[d]), 0) / half) : null;
+      const secondHalfAvg = half > 0 ? Math.round(loggedDays.slice(-half).reduce((s, d) => s + calcScore(allData[d]), 0) / half) : null;
+      const trend = firstHalfAvg && secondHalfAvg
+        ? (secondHalfAvg > firstHalfAvg ? `Improving (+${secondHalfAvg - firstHalfAvg}%)` : secondHalfAvg < firstHalfAvg ? `Declining (-${firstHalfAvg - secondHalfAvg}%)` : 'Flat')
+        : 'Not enough data';
+      const now = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+      const dayRows = loggedDays.map(d => {
+        const dd = allData[d];
+        const done = TASKS.filter(t => dd.tasks[t.id]).length;
+        const score = calcScore(dd);
+        const sc = score >= 75 ? '#c8f060' : score >= 50 ? '#f5c842' : '#ff6b6b';
+        const completedList = TASKS.filter(t => dd.tasks[t.id]).map(t => `<span style="color:#c8f060">✓ ${t.text}</span>`).join('<br>');
+        const missedList = TASKS.filter(t => !dd.tasks[t.id]).map(t => `<span style="color:#555">✗ ${t.text}</span>`).join('<br>');
+        const photoHtml = photoMap[d]
+          ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:10px;">${photoMap[d].map(src => `<img src="${src}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;">`).join('')}</div>`
+          : '<div style="color:#555;font-size:12px;margin-top:8px;">No photo</div>';
+        return `
+        <div style="background:#161616;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;break-inside:avoid;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-family:serif;font-size:22px;color:#f0ede8;">Day ${d}</span>
+            <span style="background:rgba(255,255,255,0.06);padding:4px 12px;border-radius:20px;font-size:13px;color:${sc};font-weight:600;">${score}%</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="font-size:12px;">${completedList || '<span style="color:#555">No tasks done</span>'}</div>
+            <div style="font-size:12px;">${missedList}</div>
+          </div>
+          <div style="margin-bottom:10px;">
+            ${TASKS.map(t => {
+              const p = dd.pcts?.[t.id];
+              if (p === undefined || p === '') return '';
+              const col = p >= 75 ? '#c8f060' : p >= 40 ? '#f5c842' : '#ff6b6b';
+              return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;color:#888;">
+                <span style="width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.text}</span>
+                <div style="flex:1;background:#1e1e1e;border-radius:3px;height:5px;">
+                  <div style="width:${p}%;height:100%;background:${col};border-radius:3px;"></div>
+                </div>
+                <span style="color:${col};font-weight:600;min-width:32px;">${p}%</span>
+              </div>`;
+            }).join('')}
+          </div>
+          <div style="display:flex;gap:16px;font-size:12px;color:#888;margin-bottom:8px;">
+            <span>Productivity: <b style="color:#c8f060">${dd.p}/10</b></span>
+            <span>Discipline: <b style="color:#c8f060">${dd.d}/10</b></span>
+            <span>Energy: <b style="color:#c8f060">${dd.e}/10</b></span>
+          </div>
+          ${dd.notes ? `<div style="font-size:12px;color:#888;border-top:1px solid rgba(255,255,255,0.06);padding-top:8px;margin-top:4px;">"${dd.notes.trim()}"</div>` : ''}
+          ${photoHtml}
+        </div>`;
+      }).join('\n');
+
+      const taskRateRows = TASKS.map(t => {
+        const done = taskDone[t.id];
+        const pct = Math.round(done / totalLogged * 100);
+        return `<tr>
+          <td style="padding:8px 12px;color:#f0ede8;">${t.emoji} ${t.text}</td>
+          <td style="padding:8px 12px;color:#888;">${done}/${totalLogged}</td>
+          <td style="padding:8px 12px;min-width:140px;">
+            <div style="background:#1e1e1e;border-radius:4px;height:6px;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:#c8f060;border-radius:4px;"></div>
+            </div>
+          </td>
+          <td style="padding:8px 12px;color:${pct>=75?'#c8f060':pct>=50?'#f5c842':'#ff6b6b'};font-weight:600;">${pct}%</td>
+        </tr>`;
+      }).join('');
+
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>75 Hard — Full Progress Report</title>
+<style>
+  body{font-family:'Segoe UI',sans-serif;background:#0d0d0d;color:#f0ede8;margin:0;padding:2rem;}
+  h1{font-size:28px;margin-bottom:4px;color:#c8f060;}
+  h2{font-size:16px;text-transform:uppercase;letter-spacing:1px;color:#555;margin:2rem 0 1rem;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;}
+  .meta{font-size:13px;color:#555;margin-bottom:2rem;}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:2rem;}
+  .stat{background:#161616;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px 16px;}
+  .stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#555;margin-bottom:6px;}
+  .stat-val{font-size:24px;font-weight:700;color:#c8f060;}
+  table{width:100%;border-collapse:collapse;background:#161616;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);}
+  th{text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#555;border-bottom:1px solid rgba(255,255,255,0.08);}
+  .days-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+  .ai-prompt{background:#161616;border:1px solid rgba(200,240,96,0.2);border-radius:10px;padding:16px;margin-top:2rem;font-size:13px;color:#888;line-height:1.7;}
+  .ai-prompt strong{color:#c8f060;display:block;margin-bottom:6px;}
+  @media print{body{background:#fff;color:#000;} h1,h2,.stat-val{color:#000;}}
+</style>
+</head>
+<body>
+<h1>75 Hard Challenge — Progress Report</h1>
+<div class="meta">Generated: ${now}</div>
+
+<h2>Overview</h2>
+<div class="stats-grid">
+  <div class="stat"><div class="stat-label">Days Logged</div><div class="stat-val">${totalLogged}/75</div></div>
+  <div class="stat"><div class="stat-label">Progress</div><div class="stat-val">${Math.round(totalLogged/75*100)}%</div></div>
+  <div class="stat"><div class="stat-label">Avg Score</div><div class="stat-val">${avgScore}%</div></div>
+  <div class="stat"><div class="stat-label">Score Trend</div><div class="stat-val" style="font-size:16px;">${trend}</div></div>
+  <div class="stat"><div class="stat-label">Avg Productivity</div><div class="stat-val">${avgP}/10</div></div>
+  <div class="stat"><div class="stat-label">Avg Discipline</div><div class="stat-val">${avgD}/10</div></div>
+  <div class="stat"><div class="stat-label">Avg Energy</div><div class="stat-val">${avgE}/10</div></div>
+  <div class="stat"><div class="stat-label">Photos Taken</div><div class="stat-val">${photos.length}</div></div>
+</div>
+
+<h2>Task Completion Rates</h2>
+<table><thead><tr><th>Task</th><th>Done</th><th>Progress</th><th>Rate</th></tr></thead>
+<tbody>${taskRateRows}</tbody></table>
+
+<h2>Day-by-Day Log with Photos</h2>
+<div class="days-grid">${dayRows}</div>
+
+<div class="ai-prompt">
+  <strong>How to use this with an AI chatbot:</strong>
+  Copy and paste this entire report into ChatGPT, Gemini, or Claude and ask:<br>
+  "Here is my full 75 Hard Challenge progress report including body photos. Please analyze: (1) what I'm doing well, (2) my biggest weakness, (3) score trend, (4) a 7-day action plan, and (5) your overall verdict."
+</div>
+</body>
+</html>`;
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `75 hard/downloads/75hard-full-report-day${loggedDays[loggedDays.length - 1]}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('HTML report downloaded with all photos!');
+    }
+
+    // ── CALENDAR ─────────────────────────────────────────
+    function toggleCalendar() {
+      const wrap = document.getElementById('calendar-wrap');
+      const btn = document.getElementById('cal-toggle-btn');
+      const isOpen = wrap.classList.toggle('open');
+      btn.textContent = isOpen ? '▲ Hide Calendar' : '📅 Jump to Any Day — Calendar View';
+      if (isOpen) renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      // Week day headers: Mon–Sun labelling each column
+      const weekLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      weekLabels.forEach(lbl => {
+        const h = document.createElement('div');
+        h.className = 'cal-week-label';
+        h.textContent = lbl;
+        grid.appendChild(h);
+      });
+
+      // Days 1–75 filling left-to-right, row by row
+      for (let d = 1; d <= 75; d++) {
+        const dd = getDayData(d);
+        const isSaved = dd.saved;
+        const score = isSaved ? calcScore(dd) : null;
+        const isCurrent = d === currentDay;
+        const isHigh = isSaved && score >= 75;
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-day'
+          + (isSaved ? (isHigh ? ' saved' : ' partial') : '')
+          + (isCurrent ? ' current' : '');
+        cell.title = `Day ${d}${isSaved ? ' — ' + score + '%' : ' (not logged)'}`;
+        cell.innerHTML = `<span class="cal-day-num">${d}</span>`
+          + (isSaved ? `<span class="cal-day-score">${score}%</span>` : '');
+        cell.addEventListener('click', () => jumpToDay(d));
+        grid.appendChild(cell);
+      }
+    }
+
+    function jumpToDay(d) {
+      currentDay = d;
+      document.getElementById('day-label').textContent = 'Day ' + currentDay;
+      const now = new Date();
+      now.setDate(now.getDate() - (1 - currentDay));
+      document.getElementById('day-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      loadDayUI();
+      loadPhotoForDay(currentDay);
+      renderChecklist();
+      renderChart();
+      renderHistory();
+      renderCalendar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Jumped to Day ' + d);
+    }
+
+    // ── INIT ─────────────────────────────────────────────
+    load();
+    setDayDate();
+    setMotivation();
+    loadDayUI();
+    loadPhotoForDay(currentDay);
+    renderChecklist();
+    renderChart();
+    renderHistory();
+    renderGallery();
+    updateStats();
+  </script>
+</body>
+
+</html>
